@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Szélsőséges időjárás és egészség – Interaktív feladat</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --error: #dc2626;
+      --error-bg: #fee2e2;
+      --chip-bg: #e0f2fe;
+      --chip-border: #38bdf8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 20px;
+      line-height: 1.45;
+    }
+
+    .gate-screen {
+      min-height: calc(100vh - 40px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gate-card {
+      background: var(--card);
+      padding: 32px 28px;
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.1);
+      max-width: 440px;
+      width: 100%;
+      border-top: 6px solid var(--primary);
+      text-align: center;
+    }
+
+    .gate-card h1 {
+      margin: 0 0 10px 0;
+      font-size: 1.55rem;
+      color: #0f172a;
+    }
+
+    .gate-card p {
+      margin: 0 0 20px 0;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .gate-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .gate-input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      font-size: 1.05rem;
+      text-align: center;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+      color: #0f172a;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .gate-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .gate-error {
+      color: var(--error);
+      background: var(--error-bg);
+      border: 1px solid #fca5a5;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .gate-error.show { display: block; }
+
+    .container { max-width: 1150px; margin: 0 auto; }
+
+    header {
+      background: var(--card);
+      padding: 20px 24px;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      margin-bottom: 20px;
+      border-left: 6px solid var(--primary);
+    }
+
+    h1 { margin: 0 0 8px 0; font-size: 1.65rem; color: #0f172a; }
+    p.lead { margin: 0; color: var(--muted); font-size: 1rem; }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-top: 16px;
+    }
+
+    button {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s, background-color 0.2s;
+    }
+
+    button:active { transform: scale(0.98); }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: #e2e8f0; color: #0f172a; }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-success { background: #0d9488; color: white; }
+    .btn-success:hover { background: #0f766e; }
+
+    .score-box {
+      margin-left: auto;
+      font-weight: 700;
+      font-size: 1.05rem;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+
+    .pool-section {
+      background: var(--card);
+      padding: 18px 20px;
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      margin-bottom: 20px;
+    }
+
+    .pool-title {
+      font-weight: 700;
+      margin: 0 0 12px 0;
+      font-size: 1.05rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .pool {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 76px;
+      padding: 14px;
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      background: #f8fafc;
+      transition: background-color 0.2s, border-color 0.2s;
+    }
+
+    .pool.drag-over { background: #eff6ff; border-color: var(--primary); }
+
+    .pool-done {
+      color: var(--success);
+      font-weight: 700;
+      font-size: 1rem;
+    }
+
+    .chip {
+      background: var(--chip-bg);
+      border: 2px solid var(--chip-border);
+      color: #0c4a6e;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      cursor: grab;
+      user-select: none;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+      transition: transform 0.15s, box-shadow 0.15s, border-color 0.2s, background-color 0.2s;
+      text-align: center;
+    }
+
+    .pool .chip {
+      max-width: 480px;
+      font-size: 1.05rem;
+      padding: 12px 20px;
+    }
+
+    .chip:hover { box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); transform: translateY(-1px); }
+    .chip:active { cursor: grabbing; }
+    .chip.selected { outline: 3px solid var(--primary); background: #dbeafe; transform: scale(1.03); }
+    .chip.correct { background: var(--success-bg); border-color: var(--success); color: #14532d; }
+    .chip.incorrect { background: var(--error-bg); border-color: var(--error); color: #7f1d1d; }
+
+    .table-wrapper {
+      background: var(--card);
+      border-radius: 16px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      overflow-x: auto;
+      padding: 16px;
+    }
+
+    table { width: 100%; border-collapse: collapse; min-width: 780px; }
+    th, td { border: 1.5px solid var(--border); padding: 12px; vertical-align: middle; }
+
+    thead th {
+      background: #1e3a8a;
+      color: white;
+      font-size: 1rem;
+      text-align: center;
+      padding: 14px 12px;
+    }
+
+    thead th:first-child { border-top-left-radius: 10px; width: 18%; }
+    thead th:last-child { border-top-right-radius: 10px; }
+
+    tbody th {
+      background: #eff6ff;
+      color: #1e3a8a;
+      font-size: 1rem;
+      text-align: left;
+      padding: 14px;
+      font-weight: 700;
+    }
+
+    .dropzone {
+      min-height: 76px;
+      background: #f8fafc;
+      transition: background-color 0.2s, box-shadow 0.2s;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .dropzone.drag-over { background: #dbeafe; box-shadow: inset 0 0 0 3px var(--primary); }
+    .dropzone .chip { width: 100%; display: inline-block; font-size: 0.92rem; padding: 8px 12px; }
+    .placeholder-hint { color: #94a3b8; font-size: 0.85rem; pointer-events: none; }
+
+    .feedback {
+      margin-top: 16px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .feedback.show { display: block; }
+    .feedback.good { background: var(--success-bg); color: #14532d; border: 1px solid #86efac; }
+    .feedback.warn { background: #fef3c7; color: #78350f; border: 1px solid #fcd34d; }
+
+    @media (max-width: 700px) {
+      .score-box { margin-left: 0; width: 100%; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="gate-screen" id="gateScreen">
+    <div class="gate-card">
+      <h1>Belépés a küldetéshez</h1>
+      <p>Add meg a belépési kódot a feladat megnyitásához!</p>
+      <form class="gate-form" id="gateForm">
+        <input
+          type="text"
+          class="gate-input"
+          id="codeInput"
+          placeholder="Belépési kód"
+          autocomplete="off"
+          required
+        />
+        <button type="submit" class="btn-primary">Belépés</button>
+        <div class="gate-error" id="gateError">Hibás kód! Próbáld újra.</div>
+      </form>
+    </div>
+  </div>
+
+  <div class="container" id="gameContainer" style="display: none;">
+    <header>
+      <h1>Szélsőséges időjárás és egészség – Párosító feladat</h1>
+      <p class="lead">
+        Húzd a kártyákat a táblázat megfelelő mezőjébe!
+      </p>
+      <div class="controls">
+        <button class="btn-primary" id="checkBtn">Ellenőrzés</button>
+        <button class="btn-success" id="solutionBtn">Megoldás mutatása</button>
+        <button class="btn-secondary" id="resetBtn">Újrakezdés</button>
+        <div class="score-box" id="scoreBox">Elhelyezve: 0 / 15</div>
+      </div>
+    </header>
+
+    <section class="pool-section">
+      <div class="pool-title">
+        <span>Következő kártya</span>
+        <span id="remainingLabel" style="font-size: 0.88rem; color: #64748b; font-weight: 600;">Hátralévő kártyák: 15</span>
+      </div>
+      <div class="pool" id="pool"></div>
+    </section>
+
+    <section class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Időjárás</th>
+            <th>Mi történhet rögtön?</th>
+            <th>Mi baj lehet később?</th>
+            <th>Kikre kell jobban figyelni?</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>Nagy hőség</th>
+            <td class="dropzone" data-row="0" data-col="0"></td>
+            <td class="dropzone" data-row="0" data-col="1"></td>
+            <td class="dropzone" data-row="0" data-col="2"></td>
+          </tr>
+          <tr>
+            <th>Nagy fagy</th>
+            <td class="dropzone" data-row="1" data-col="0"></td>
+            <td class="dropzone" data-row="1" data-col="1"></td>
+            <td class="dropzone" data-row="1" data-col="2"></td>
+          </tr>
+          <tr>
+            <th>Árvíz</th>
+            <td class="dropzone" data-row="2" data-col="0"></td>
+            <td class="dropzone" data-row="2" data-col="1"></td>
+            <td class="dropzone" data-row="2" data-col="2"></td>
+          </tr>
+          <tr>
+            <th>Vihar, szél</th>
+            <td class="dropzone" data-row="3" data-col="0"></td>
+            <td class="dropzone" data-row="3" data-col="1"></td>
+            <td class="dropzone" data-row="3" data-col="2"></td>
+          </tr>
+          <tr>
+            <th>Aszály</th>
+            <td class="dropzone" data-row="4" data-col="0"></td>
+            <td class="dropzone" data-row="4" data-col="1"></td>
+            <td class="dropzone" data-row="4" data-col="2"></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="feedback" id="feedback"></div>
+    </section>
+  </div>
+
+  <script>
+    function normalizeCode(value) {
+      return value
+        .trim()
+        .normalize("NFD")
+        .replace(/[̀-ͯ]/g, "")
+        .toUpperCase();
+    }
+
+    const gateScreen = document.getElementById("gateScreen");
+    const gameContainer = document.getElementById("gameContainer");
+    const gateForm = document.getElementById("gateForm");
+    const codeInput = document.getElementById("codeInput");
+    const gateError = document.getElementById("gateError");
+
+    gateForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (normalizeCode(codeInput.value) === "KULDETES3") {
+        gateError.classList.remove("show");
+        gateScreen.style.display = "none";
+        gameContainer.style.display = "block";
+      } else {
+        gateError.classList.add("show");
+        codeInput.focus();
+        codeInput.select();
+      }
+    });
+
+    const items = [
+      { id: "0-0", row: 0, col: 0, text: "Szédülés, kiszáradás, rossz alvás" },
+      { id: "0-1", row: 0, col: 1, text: "Megterheli a szívet és a vesét" },
+      { id: "0-2", row: 0, col: 2, text: "Nagyszülők, babák, betegek, kint dolgozók" },
+
+      { id: "1-0", row: 1, col: 0, text: "Kihűlés, fagyás, csúszás és esés" },
+      { id: "1-1", row: 1, col: 1, text: "Megfázás, szív- és keringési bajok" },
+      { id: "1-2", row: 1, col: 2, text: "Otthon nélkül élők, hideg lakásban élők, idősek" },
+
+      { id: "2-0", row: 2, col: 0, text: "Balesetek, elárasztott utak, ijedtség" },
+      { id: "2-1", row: 2, col: 1, text: "Koszos ivóvíz, penész a falakon" },
+      { id: "2-2", row: 2, col: 2, text: "Vízpart közelében élők, asztmás gyerekek" },
+
+      { id: "3-0", row: 3, col: 0, text: "Villámcsapás, áramkimaradás" },
+      { id: "3-1", row: 3, col: 1, text: "Erős szorongás, légzési gondok" },
+      { id: "3-2", row: 3, col: 2, text: "Mindenkire, aki a vihar idején a szabadban tartózkodik" },
+
+      { id: "4-0", row: 4, col: 0, text: "Sok por és füst a levegőben" },
+      { id: "4-1", row: 4, col: 1, text: "Kevesebb vagy drágább étel, stressz" },
+      { id: "4-2", row: 4, col: 2, text: "Gazdák, szűkösebben élő családok" }
+    ];
+
+    const pool = document.getElementById("pool");
+    const dropzones = Array.from(document.querySelectorAll(".dropzone"));
+    const scoreBox = document.getElementById("scoreBox");
+    const remainingLabel = document.getElementById("remainingLabel");
+    const feedback = document.getElementById("feedback");
+
+    let selectedChip = null;
+    let queue = [];
+
+    function shuffle(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function clearStatusClasses() {
+      document.querySelectorAll(".chip").forEach(chip => {
+        chip.classList.remove("correct", "incorrect");
+      });
+      feedback.classList.remove("show", "good", "warn");
+    }
+
+    function updateCounter() {
+      const placed = dropzones.filter(z => z.querySelector(".chip")).length;
+      scoreBox.textContent = `Elhelyezve: ${placed} / ${items.length}`;
+      remainingLabel.textContent = `Hátralévő kártyák: ${queue.length}`;
+    }
+
+    function refreshPlaceholders() {
+      dropzones.forEach(zone => {
+        const existingHint = zone.querySelector(".placeholder-hint");
+        const hasChip = zone.querySelector(".chip");
+        if (!hasChip && !existingHint) {
+          const hint = document.createElement("span");
+          hint.className = "placeholder-hint";
+          hint.textContent = "Húzd ide";
+          zone.appendChild(hint);
+        } else if (hasChip && existingHint) {
+          existingHint.remove();
+        }
+      });
+    }
+
+    function renderPool() {
+      pool.innerHTML = "";
+      if (queue.length > 0) {
+        pool.appendChild(queue[0]);
+      } else {
+        const done = document.createElement("span");
+        done.className = "pool-done";
+        done.textContent = "Minden kártyát elhelyeztél! Kattints az Ellenőrzés gombra!";
+        pool.appendChild(done);
+      }
+      updateCounter();
+    }
+
+    function findChipById(id) {
+      const inDom = document.querySelector(`.chip[data-id="${id}"]`);
+      if (inDom) return inDom;
+      return queue.find(c => c.dataset.id === id) || null;
+    }
+
+    function placeChipInZone(chip, zone) {
+      clearStatusClasses();
+      const existingChip = zone.querySelector(".chip");
+      const cameFromQueue = queue.indexOf(chip);
+
+      if (existingChip && existingChip !== chip) {
+        queue.unshift(existingChip);
+      }
+
+      if (cameFromQueue !== -1) {
+        queue.splice(cameFromQueue, 1);
+      }
+
+      zone.appendChild(chip);
+
+      if (selectedChip === chip) {
+        chip.classList.remove("selected");
+        selectedChip = null;
+      }
+
+      refreshPlaceholders();
+      renderPool();
+    }
+
+    function placeChipInPool(chip) {
+      clearStatusClasses();
+      if (!queue.includes(chip)) {
+        queue.unshift(chip);
+      }
+      if (selectedChip === chip) {
+        chip.classList.remove("selected");
+        selectedChip = null;
+      }
+      refreshPlaceholders();
+      renderPool();
+    }
+
+    function createChip(item) {
+      const div = document.createElement("div");
+      div.className = "chip";
+      div.draggable = true;
+      div.textContent = item.text;
+      div.dataset.id = item.id;
+      div.dataset.row = item.row;
+      div.dataset.col = item.col;
+
+      div.addEventListener("dragstart", (e) => {
+        e.dataTransfer.setData("text/plain", item.id);
+        setTimeout(() => div.style.opacity = "0.5", 0);
+      });
+
+      div.addEventListener("dragend", () => { div.style.opacity = "1"; });
+
+      div.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (selectedChip === div) {
+          div.classList.remove("selected");
+          selectedChip = null;
+        } else {
+          if (selectedChip) selectedChip.classList.remove("selected");
+          selectedChip = div;
+          div.classList.add("selected");
+        }
+      });
+
+      return div;
+    }
+
+    function initGame() {
+      pool.innerHTML = "";
+      dropzones.forEach(z => z.innerHTML = "");
+      selectedChip = null;
+      clearStatusClasses();
+      queue = shuffle(items).map(item => createChip(item));
+      refreshPlaceholders();
+      renderPool();
+    }
+
+    dropzones.forEach(zone => {
+      zone.addEventListener("dragover", (e) => { e.preventDefault(); zone.classList.add("drag-over"); });
+      zone.addEventListener("dragleave", () => { zone.classList.remove("drag-over"); });
+      zone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        zone.classList.remove("drag-over");
+        const id = e.dataTransfer.getData("text/plain");
+        const chip = findChipById(id);
+        if (chip) placeChipInZone(chip, zone);
+      });
+      zone.addEventListener("click", () => { if (selectedChip) placeChipInZone(selectedChip, zone); });
+    });
+
+    pool.addEventListener("dragover", (e) => { e.preventDefault(); pool.classList.add("drag-over"); });
+    pool.addEventListener("dragleave", () => { pool.classList.remove("drag-over"); });
+    pool.addEventListener("drop", (e) => {
+      e.preventDefault();
+      pool.classList.remove("drag-over");
+      const id = e.dataTransfer.getData("text/plain");
+      const chip = findChipById(id);
+      if (chip) placeChipInPool(chip);
+    });
+    pool.addEventListener("click", () => { if (selectedChip) placeChipInPool(selectedChip); });
+
+    document.getElementById("checkBtn").addEventListener("click", () => {
+      clearStatusClasses();
+      let correctCount = 0;
+      let placedCount = 0;
+      dropzones.forEach(zone => {
+        const chip = zone.querySelector(".chip");
+        if (chip) {
+          placedCount++;
+          if (chip.dataset.row === zone.dataset.row && chip.dataset.col === zone.dataset.col) {
+            chip.classList.add("correct");
+            correctCount++;
+          } else {
+            chip.classList.add("incorrect");
+          }
+        }
+      });
+      scoreBox.textContent = `Helyes: ${correctCount} / ${items.length}`;
+      if (correctCount === items.length) {
+        feedback.textContent = "Szuper! Minden kártyát pontosan a helyére tettél! 🎉";
+        feedback.classList.add("show", "good");
+      } else {
+        feedback.textContent = `Eddig ${correctCount} találatod van a(z) ${items.length}-ből (elhelyezve: ${placedCount}). A piros kártyákat próbáld meg máshová tenni!`;
+        feedback.classList.add("show", "warn");
+      }
+    });
+
+    document.getElementById("solutionBtn").addEventListener("click", () => {
+      clearStatusClasses();
+      if (selectedChip) { selectedChip.classList.remove("selected"); selectedChip = null; }
+      const allChips = {};
+      dropzones.forEach(z => {
+        const c = z.querySelector(".chip");
+        if (c) allChips[c.dataset.id] = c;
+      });
+      queue.forEach(c => { allChips[c.dataset.id] = c; });
+      queue = [];
+
+      dropzones.forEach(zone => {
+        const id = `${zone.dataset.row}-${zone.dataset.col}`;
+        const chip = allChips[id];
+        if (chip) {
+          zone.appendChild(chip);
+          chip.classList.add("correct");
+        }
+      });
+      refreshPlaceholders();
+      renderPool();
+      scoreBox.textContent = `Helyes: ${items.length} / ${items.length}`;
+      feedback.textContent = "Íme a teljes megoldás! Ha szeretnéd, kattints az Újrakezdés gombra.";
+      feedback.classList.add("show", "good");
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", initGame);
+    initGame();
+  </script>
+</body>
+</html>
